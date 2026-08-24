@@ -29,6 +29,7 @@ class OmiFeatures {
   static const int offlineStorage = 1 << 6;
   static const int ledDimming = 1 << 7;
   static const int micGain = 1 << 8;
+  static const int liveVoiceOnly = 1 << 9;
 }
 
 abstract class IDeviceServiceSubsciption {
@@ -322,5 +323,24 @@ class DeviceService {
     }
 
     _devices.removeWhere((d) => d.id == deviceId);
+  }
+
+  /// Push the app's live-voice-only preference to a connected Omi that
+  /// advertises [OmiFeatures.liveVoiceOnly]. No-op on older firmware.
+  Future<void> applyLiveVoiceOnly(bool enabled) async {
+    final connection = _connection;
+    if (connection == null || connection.status != DeviceConnectionState.connected) {
+      return;
+    }
+    try {
+      final features = await connection.getFeatures();
+      if ((features & OmiFeatures.liveVoiceOnly) == 0) {
+        Logger.debug('DeviceService: firmware does not support live-voice-only');
+        return;
+      }
+      await connection.setLiveVoiceOnly(enabled);
+    } catch (e) {
+      Logger.debug('DeviceService: applyLiveVoiceOnly failed: $e');
+    }
   }
 }

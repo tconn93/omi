@@ -18,6 +18,15 @@ const String timeSyncServiceUuid = '19b10030-e8f2-537e-4f6c-d104768a1214';
 const String timeSyncWriteCharacteristicUuid = '19b10031-e8f2-537e-4f6c-d104768a1214';
 const String timeSyncReadCharacteristicUuid = '19b10032-e8f2-537e-4f6c-d104768a1214';
 
+const String settingsServiceUuid = '19b10010-e8f2-537e-4f6c-d104768a1214';
+const String settingsDimRatioCharacteristicUuid = '19b10011-e8f2-537e-4f6c-d104768a1214';
+const String settingsMicGainCharacteristicUuid = '19b10012-e8f2-537e-4f6c-d104768a1214';
+const String settingsChargingStatusCharacteristicUuid = '19b10013-e8f2-537e-4f6c-d104768a1214';
+const String settingsLiveVoiceOnlyCharacteristicUuid = '19b10014-e8f2-537e-4f6c-d104768a1214';
+
+const String featuresServiceUuid = '19b10020-e8f2-537e-4f6c-d104768a1214';
+const String featuresCharacteristicUuid = '19b10021-e8f2-537e-4f6c-d104768a1214';
+
 const String batteryServiceUuid = '0000180f-0000-1000-8000-00805f9b34fb';
 const String batteryLevelCharacteristicUuid = '00002a19-0000-1000-8000-00805f9b34fb';
 

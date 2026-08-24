@@ -11,6 +11,13 @@ Shared contract for device SDKs (`sdks/python`, `sdks/swift`, `sdks/react-native
 | Audio codec (read) | `19b10002-e8f2-537e-4f6c-d104768a1214` |
 | Battery service | `0000180f-0000-1000-8000-00805f9b34fb` |
 | Battery level | `00002a19-0000-1000-8000-00805f9b34fb` |
+| Settings service | `19b10010-e8f2-537e-4f6c-d104768a1214` |
+| LED dim ratio (read/write, 1 byte 0–100) | `19b10011-e8f2-537e-4f6c-d104768a1214` |
+| Mic gain (read/write, 1 byte 0–8) | `19b10012-e8f2-537e-4f6c-d104768a1214` |
+| Charging status (read/notify, 1 byte 0/1) | `19b10013-e8f2-537e-4f6c-d104768a1214` |
+| Live-voice-only (read/write, 1 byte 0/1) | `19b10014-e8f2-537e-4f6c-d104768a1214` |
+| Features service | `19b10020-e8f2-537e-4f6c-d104768a1214` |
+| Features bitmask (read, uint32 little-endian) | `19b10021-e8f2-537e-4f6c-d104768a1214` |
 
 ## Codec IDs (first byte of codec characteristic)
 
@@ -44,3 +51,27 @@ Device SDKs strip the first **3 bytes** before Opus/PCM decode (matches `sdks/py
 PCM output: **16-bit little-endian mono @ 16_000 Hz**.
 
 Header size and codec map are firmware-coupled — change here and in every device SDK together.
+
+## Features bitmask (`19b10021`)
+
+Little-endian `uint32`. Bits match `omi/firmware/omi/src/lib/core/features.h` and `app/lib/services/devices.dart` `OmiFeatures`.
+
+| Bit | Feature |
+|-----|---------|
+| 0 | Speaker |
+| 1 | Accelerometer |
+| 2 | Button |
+| 3 | Battery |
+| 4 | USB |
+| 5 | Haptic |
+| 6 | Offline storage |
+| 7 | LED dimming |
+| 8 | Mic gain |
+| 9 | Live-voice-only recording gate |
+
+Clients must read this characteristic before writing settings that older firmware does not expose.
+
+## Live-voice-only (`19b10014`)
+
+1 byte: `0` = record every mic frame (default), `1` = firmware drops frames that are not classified as near-field human speech (energy + zero-crossing rate + 500 ms hangover). Gated frames are not encoded, not sent over BLE, and not written to SD. Persist in flash (`omi/live_voice_only`). Write is ignored unless bit 9 is set in the features bitmask.
+

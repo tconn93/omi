@@ -44,6 +44,21 @@ int app_settings_save_mic_gain(uint8_t new_gain);
 uint8_t app_settings_get_mic_gain(void);
 
 /**
+ * @brief Save the live-voice-only recording gate.
+ *
+ * @param enabled 0 = record everything (default), 1 = drop non-speech frames.
+ * @return 0 on success, negative error code otherwise.
+ */
+int app_settings_save_live_voice_only(uint8_t enabled);
+
+/**
+ * @brief Get the live-voice-only recording gate.
+ *
+ * @return 0 or 1.
+ */
+uint8_t app_settings_get_live_voice_only(void);
+
+/**
  * @brief Save the RTC timestamp setting.
  *
  * @param ts The new RTC timestamp.

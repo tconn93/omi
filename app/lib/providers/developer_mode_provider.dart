@@ -5,6 +5,7 @@ import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/app_globals.dart';
 import 'package:omi/providers/base_provider.dart';
+import 'package:omi/services/services.dart';
 import 'package:omi/utils/alerts/app_snackbar.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/logger.dart';
@@ -38,6 +39,9 @@ class DeveloperModeProvider extends BaseProvider {
 
   // VAD Gate (experimental)
   bool vadGateEnabled = false;
+
+  // Live-voice-only device gate (experimental)
+  bool liveVoiceOnlyEnabled = false;
 
   void onConversationEventsToggled(bool value) {
     conversationEventsToggled = value;
@@ -113,6 +117,7 @@ class DeveloperModeProvider extends BaseProvider {
     showTasksEnabled = SharedPreferencesUtil().showTasksEnabled;
     showPhoneCallButton = SharedPreferencesUtil().showPhoneCallButton;
     vadGateEnabled = SharedPreferencesUtil().vadGateEnabled;
+    liveVoiceOnlyEnabled = SharedPreferencesUtil().liveVoiceOnlyEnabled;
     conversationEventsToggled = SharedPreferencesUtil().conversationEventsToggled;
     transcriptsToggled = SharedPreferencesUtil().transcriptsToggled;
     audioBytesToggled = SharedPreferencesUtil().audioBytesToggled;
@@ -278,5 +283,16 @@ class DeveloperModeProvider extends BaseProvider {
     vadGateEnabled = value;
     SharedPreferencesUtil().vadGateEnabled = value;
     notifyListeners();
+  }
+
+  void onLiveVoiceOnlyChanged(bool value) {
+    liveVoiceOnlyEnabled = value;
+    SharedPreferencesUtil().liveVoiceOnlyEnabled = value;
+    notifyListeners();
+    try {
+      ServiceManager.instance().device.applyLiveVoiceOnly(value);
+    } catch (e) {
+      Logger.debug('Failed to apply live-voice-only setting to device: $e');
+    }
   }
 }

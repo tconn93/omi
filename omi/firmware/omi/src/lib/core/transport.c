@@ -96,6 +96,17 @@ static ssize_t settings_mic_gain_read_handler(struct bt_conn *conn,
                                               void *buf,
                                               uint16_t len,
                                               uint16_t offset);
+static ssize_t settings_live_voice_only_write_handler(struct bt_conn *conn,
+                                                      const struct bt_gatt_attr *attr,
+                                                      const void *buf,
+                                                      uint16_t len,
+                                                      uint16_t offset,
+                                                      uint8_t flags);
+static ssize_t settings_live_voice_only_read_handler(struct bt_conn *conn,
+                                                     const struct bt_gatt_attr *attr,
+                                                     void *buf,
+                                                     uint16_t len,
+                                                     uint16_t offset);
 static void charging_status_ccc_config_changed_handler(const struct bt_gatt_attr *attr, uint16_t value);
 static ssize_t settings_charging_status_read_handler(struct bt_conn *conn,
                                                      const struct bt_gatt_attr *attr,
@@ -179,6 +190,8 @@ static struct bt_uuid_128 settings_mic_gain_characteristic_uuid =
     BT_UUID_INIT_128(BT_UUID_128_ENCODE(0x19B10012, 0xE8F2, 0x537E, 0x4F6C, 0xD104768A1214));
 static struct bt_uuid_128 settings_charging_status_characteristic_uuid =
     BT_UUID_INIT_128(BT_UUID_128_ENCODE(0x19B10013, 0xE8F2, 0x537E, 0x4F6C, 0xD104768A1214));
+static struct bt_uuid_128 settings_live_voice_only_characteristic_uuid =
+    BT_UUID_INIT_128(BT_UUID_128_ENCODE(0x19B10014, 0xE8F2, 0x537E, 0x4F6C, 0xD104768A1214));
 
 static struct bt_gatt_attr settings_service_attr[] = {
     BT_GATT_PRIMARY_SERVICE(&settings_service_uuid),
@@ -193,6 +206,12 @@ static struct bt_gatt_attr settings_service_attr[] = {
                            BT_GATT_PERM_READ | BT_GATT_PERM_WRITE,
                            settings_mic_gain_read_handler,
                            settings_mic_gain_write_handler,
+                           NULL),
+    BT_GATT_CHARACTERISTIC(&settings_live_voice_only_characteristic_uuid.uuid,
+                           BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
+                           BT_GATT_PERM_READ | BT_GATT_PERM_WRITE,
+                           settings_live_voice_only_read_handler,
+                           settings_live_voice_only_write_handler,
                            NULL),
     BT_GATT_CHARACTERISTIC(&settings_charging_status_characteristic_uuid.uuid,
                            BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
@@ -448,6 +467,44 @@ static ssize_t settings_mic_gain_read_handler(struct bt_conn *conn,
     return bt_gatt_attr_read(conn, attr, buf, len, offset, &current_gain, sizeof(current_gain));
 }
 
+static ssize_t settings_live_voice_only_write_handler(struct bt_conn *conn,
+                                                      const struct bt_gatt_attr *attr,
+                                                      const void *buf,
+                                                      uint16_t len,
+                                                      uint16_t offset,
+                                                      uint8_t flags)
+{
+    ARG_UNUSED(conn);
+    ARG_UNUSED(attr);
+    ARG_UNUSED(offset);
+    ARG_UNUSED(flags);
+
+    if (len != 1) {
+        LOG_WRN("Invalid length for live-voice-only write: %u", len);
+        return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+    }
+
+    uint8_t enabled = ((uint8_t *) buf)[0] ? 1 : 0;
+    LOG_INF("Received live-voice-only: %u", enabled);
+    int err = app_settings_save_live_voice_only(enabled);
+    if (err) {
+        LOG_ERR("Failed to save live-voice-only setting: %d", err);
+    }
+
+    return len;
+}
+
+static ssize_t settings_live_voice_only_read_handler(struct bt_conn *conn,
+                                                     const struct bt_gatt_attr *attr,
+                                                     void *buf,
+                                                     uint16_t len,
+                                                     uint16_t offset)
+{
+    uint8_t enabled = app_settings_get_live_voice_only();
+    LOG_INF("Reading live-voice-only: %u", enabled);
+    return bt_gatt_attr_read(conn, attr, buf, len, offset, &enabled, sizeof(enabled));
+}
+
 static ssize_t settings_charging_status_read_handler(struct bt_conn *conn,
                                                      const struct bt_gatt_attr *attr,
                                                      void *buf,
@@ -489,6 +546,8 @@ features_read_handler(struct bt_conn *conn, const struct bt_gatt_attr *attr, voi
     features |= OMI_FEATURE_LED_DIMMING;
     // Mic gain control is always enabled.
     features |= OMI_FEATURE_MIC_GAIN;
+    // Live-voice-only recording gate is always enabled.
+    features |= OMI_FEATURE_LIVE_VOICE_ONLY;
 
     return bt_gatt_attr_read(conn, attr, buf, len, offset, &features, sizeof(features));
 }

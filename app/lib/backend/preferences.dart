@@ -401,6 +401,12 @@ class SharedPreferencesUtil {
 
   bool get vadGateEnabled => getBool('vadGateEnabled');
 
+  // Live-voice-only — device-side gate: drop frames that are not near-field speech.
+  // Requires firmware that advertises OmiFeatures.liveVoiceOnly. Default off.
+  set liveVoiceOnlyEnabled(bool value) => saveBool('liveVoiceOnlyEnabled', value);
+
+  bool get liveVoiceOnlyEnabled => getBool('liveVoiceOnlyEnabled');
+
   // Notification frequency (0-5): 0 = off, 5 = most frequent. Default is 0 (disabled)
   set notificationFrequency(int value) => saveInt('notificationFrequency', value);
 
