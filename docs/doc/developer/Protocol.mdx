@@ -108,6 +108,50 @@ Starting with firmware v1.0.3, the default codec is **Opus**. Earlier versions u
 
 ---
 
+## Settings Service
+
+| Property | Value |
+|----------|-------|
+| Service UUID | `19B10010-E8F2-537E-4F6C-D104768A1214` |
+
+### Characteristics
+
+| Characteristic | UUID | Access | Payload |
+|----------------|------|--------|---------|
+| LED dim ratio | `19B10011-E8F2-537E-4F6C-D104768A1214` | Read/Write | 1 byte, 0–100 |
+| Mic gain | `19B10012-E8F2-537E-4F6C-D104768A1214` | Read/Write | 1 byte, 0–8 |
+| Charging status | `19B10013-E8F2-537E-4F6C-D104768A1214` | Read/Notify | 1 byte, 0/1 |
+| Live-voice-only | `19B10014-E8F2-537E-4F6C-D104768A1214` | Read/Write | 1 byte, 0 = record all (default), 1 = drop non-speech frames on the device |
+
+Live-voice-only is an experimental developer setting. Firmware classifies each 100 ms mono frame with mean-absolute energy and zero-crossing rate, then holds the gate open for 500 ms after the last speech frame. Dropped frames are not Opus-encoded, not notified on the audio characteristic, and not stored on the SD card. The setting is persisted in flash.
+
+The app must read the Features characteristic first: bit 9 (`1 << 9`) means this firmware implements the gate. Older firmware has neither the bit nor the characteristic.
+
+---
+
+## Features Service
+
+| Property | Value |
+|----------|-------|
+| Service UUID | `19B10020-E8F2-537E-4F6C-D104768A1214` |
+| Characteristic UUID | `19B10021-E8F2-537E-4F6C-D104768A1214` |
+| Payload | little-endian `uint32` bitmask |
+
+| Bit | Feature |
+|-----|---------|
+| 0 | Speaker |
+| 1 | Accelerometer |
+| 2 | Button |
+| 3 | Battery |
+| 4 | USB |
+| 5 | Haptic |
+| 6 | Offline storage |
+| 7 | LED dimming |
+| 8 | Mic gain |
+| 9 | Live-voice-only |
+
+---
+
 ## Audio Data Format
 
 Audio data is sent as BLE notifications on the Audio Data characteristic.

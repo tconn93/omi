@@ -1596,6 +1596,18 @@ class _DeveloperSettingsPageState extends State<_DeveloperSettingsPageView> {
                           value: provider.vadGateEnabled,
                           onChanged: provider.onVadGateChanged,
                         ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Divider(color: Colors.grey.shade800, height: 1),
+                        ),
+                        _buildExperimentalItem(
+                          title: 'Live voices only',
+                          description:
+                              'Ask the device to record only near-field human speech. Requires supporting firmware.',
+                          icon: FontAwesomeIcons.user,
+                          value: provider.liveVoiceOnlyEnabled,
+                          onChanged: provider.onLiveVoiceOnlyChanged,
+                        ),
                       ],
                     ),
                   ),

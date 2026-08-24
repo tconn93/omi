@@ -19,6 +19,7 @@ class OmiDeviceConnection extends DeviceConnection {
   static const String settingsDimRatioCharacteristicUuid = '19b10011-e8f2-537e-4f6c-d104768a1214';
   static const String settingsMicGainCharacteristicUuid = '19b10012-e8f2-537e-4f6c-d104768a1214';
   static const String settingsChargingStatusCharacteristicUuid = '19b10013-e8f2-537e-4f6c-d104768a1214';
+  static const String settingsLiveVoiceOnlyCharacteristicUuid = '19b10014-e8f2-537e-4f6c-d104768a1214';
   static const String featuresServiceUuid = '19b10020-e8f2-537e-4f6c-d104768a1214';
   static const String featuresCharacteristicUuid = '19b10021-e8f2-537e-4f6c-d104768a1214';
 
@@ -874,6 +875,31 @@ class OmiDeviceConnection extends DeviceConnection {
       return null;
     } catch (e) {
       Logger.debug('OmiDeviceConnection: Error getting mic gain: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<void> performSetLiveVoiceOnly(bool enabled) async {
+    try {
+      await transport.writeCharacteristic(settingsServiceUuid, settingsLiveVoiceOnlyCharacteristicUuid, [
+        enabled ? 1 : 0,
+      ]);
+    } catch (e) {
+      Logger.debug('OmiDeviceConnection: Error setting live-voice-only: $e');
+    }
+  }
+
+  @override
+  Future<bool?> performGetLiveVoiceOnly() async {
+    try {
+      final value = await transport.readCharacteristic(settingsServiceUuid, settingsLiveVoiceOnlyCharacteristicUuid);
+      if (value.isNotEmpty) {
+        return value[0] != 0;
+      }
+      return null;
+    } catch (e) {
+      Logger.debug('OmiDeviceConnection: Error getting live-voice-only: $e');
       return null;
     }
   }

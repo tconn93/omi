@@ -5,6 +5,7 @@
  */
 
 #include "lib/core/mic.h"
+#include "lib/core/live_voice.h"
 
 #include <nrfx_pdm.h>
 #include <zephyr/audio/dmic.h>
@@ -127,7 +128,9 @@ static void process_audio_buffer(void *buffer, uint32_t size)
 #endif
 
     if (callback_func) {
-        callback_func(mono_buffer);
+        if (!app_settings_get_live_voice_only() || live_voice_gate_frame(mono_buffer, frames)) {
+            callback_func(mono_buffer);
+        }
     }
 
     k_mem_slab_free(&mem_slab, buffer);
@@ -435,6 +438,7 @@ static void aad_track_silence(const int16_t *buf, size_t n)
 
     if (atomic_cas(&aad_woke, 1, 0)) {
         aad_last_voice_ms = now;
+        live_voice_reset();
     }
     if (avg_abs_amplitude(buf, n) >= CONFIG_OMI_VAD_ABS_THRESHOLD) {
         aad_last_voice_ms = now;

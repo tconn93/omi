@@ -15,3 +15,12 @@ Build logic lives in `omi/firmware/scripts/ci/`.
 ## Formatting
 
 C/C++ files: `clang-format -i <files>` (the repo pre-commit hook covers this).
+
+## Host tests
+
+Classifier logic that must stay Zephyr-free lives under `omi/firmware/omi/src/` with
+headers in `src/lib/core/`. Run the host suite (no NCS toolchain):
+
+```
+make -C omi/firmware/omi/tests test
+```

@@ -12,5 +12,7 @@ void main() {
     expect(audioDataUuid, audioDataStreamCharacteristicUuid);
     expect(audioCodecUuid, '19b10002-e8f2-537e-4f6c-d104768a1214');
     expect(batteryServiceUuid, '0000180f-0000-1000-8000-00805f9b34fb');
+    expect(settingsLiveVoiceOnlyCharacteristicUuid, '19b10014-e8f2-537e-4f6c-d104768a1214');
+    expect(featuresCharacteristicUuid, '19b10021-e8f2-537e-4f6c-d104768a1214');
   });
 }

@@ -628,6 +628,10 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     await getDeviceInfo();
     SharedPreferencesUtil().deviceName = device.name;
 
+    unawaited(
+      ServiceManager.instance().device.applyLiveVoiceOnly(SharedPreferencesUtil().liveVoiceOnlyEnabled),
+    );
+
     // Wals — pass the firmware resolved by getDeviceInfo() above so background
     // discovery routes ring-buffer devices correctly; `device` here is the raw
     // connect object whose firmwareRevision is often still 'Unknown'.

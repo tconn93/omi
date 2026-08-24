@@ -641,6 +641,24 @@ abstract class DeviceConnection {
 
   Future<int?> performGetMicGain();
 
+  Future<void> setLiveVoiceOnly(bool enabled) async {
+    if (await isConnected()) {
+      return await performSetLiveVoiceOnly(enabled);
+    }
+  }
+
+  /// Default no-op so non-Omi connectors do not need to implement this.
+  Future<void> performSetLiveVoiceOnly(bool enabled) async {}
+
+  Future<bool?> getLiveVoiceOnly() async {
+    if (await isConnected()) {
+      return await performGetLiveVoiceOnly();
+    }
+    return null;
+  }
+
+  Future<bool?> performGetLiveVoiceOnly() async => null;
+
   /// Called when the server transcription WebSocket reconnects after a
   /// network-only outage (BLE stayed connected throughout). Override to
   /// re-initialize device streaming if the device may have stopped sending
